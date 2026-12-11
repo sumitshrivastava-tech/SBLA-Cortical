@@ -94,7 +94,7 @@ pip install -r requirements.txt
 
 ### 2. Run the Head-to-Head Benchmark (`SBLA-Cortical-v0.9` vs. Dense Transformer)
 ```bash
-python modeling_sbla_cortical.py
+python benchmark_v09_vs_transformer.py
 ```
 
 ### 3. Use `SBLA-Cortical` in Your Own Python Code
