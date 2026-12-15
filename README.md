@@ -132,7 +132,7 @@ Measured via `torch.cuda.max_memory_allocated()` during inference:
 * **Context `T = 1,024`:** Dense Transformer `202.33 MB` vs. SBLA-Cortical `12.81 MB`
 * **Context `T = 4,096`:** Dense Transformer `1,112.05 MB` vs. SBLA-Cortical **`12.81 MB` (86.8× lower peak VRAM)**
 
-![WikiText-2 Pro Evaluation Dashboard](benchmarks/benchmark_wikitext2_pro/results/sbla_pro_dashboard.png)
+![WikiText-2 Pro Evaluation Dashboard](benchmarks/results/sbla_wikitext2_pro_dashboard.png)
 
 > **Transparency Notes:** (1) In pure PyTorch on a T4 GPU, SBLA-Cortical's wall-clock training is slower than `nn.MultiheadAttention` because the reference implementation uses sequential Python loops for the recurrence and 32 MoE experts rather than fused CUDA/Triton kernels. (2) The `dense_tied` baseline in the plot started at elevated initial loss due to PyTorch's default unscaled `nn.Embedding` initialization; all primary comparisons above are against the paper's matched `dense_untied` baseline.
 
