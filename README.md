@@ -59,6 +59,27 @@ Evaluated side-by-side on real English BPE sequences (`tiktoken` GPT-2 vocabular
 
 ---
 
+## 🧪 Held-Out Generalization Benchmarks (3 Seeds, Pure Validation CE)
+
+To verify real language-modeling generalization beyond the 20-step convergence sanity check, we evaluated the exact, unmodified `SBLACorticalLMV9` architecture against the matched Standard Dense Transformer (`d_model=256, n_heads=8, n_layers=4`) using identical AdamW + Cosine schedules across **3 random seeds (`42, 1337, 2026`)** on strict held-out validation splits:
+
+| Dataset & Split | Steps | Dense Transformer (29.94M, 57.11 MB) | **SBLA-Cortical-v0.9 (18.93M, 10.48 MB)** | SBLA Sparsity & State |
+| :--- | :--- | :--- | :--- | :--- |
+| **TinyShakespeare** (90/10 BPE, 33.8K val tokens) | 500 | `5.1764 ± 0.0347` (PPL `177.05`) | **`5.0831 ± 0.0459` (PPL `161.27`)** | `14.0%` spikes, `46.9%` routed, `72 KB` |
+| **WikiText-2** (Official split, 247.3K val tokens) | 1,000 | `6.4696 ± 0.0303` (PPL `645.23`) | **`6.3529 ± 0.0086` (PPL `574.16`)** | `13.6%` spikes, `49.8%` routed, `72 KB` |
+
+### Live Silicon GPU VRAM Scaling (NVIDIA T4 GPU)
+Measured via `torch.cuda.max_memory_allocated()` during inference:
+* **Context `T = 256`:** Dense Transformer `50.75 MB` vs. SBLA-Cortical `13.20 MB`
+* **Context `T = 1,024`:** Dense Transformer `202.33 MB` vs. SBLA-Cortical `12.81 MB`
+* **Context `T = 4,096`:** Dense Transformer `1,112.05 MB` vs. SBLA-Cortical **`12.81 MB` (86.8× lower peak VRAM)**
+
+![WikiText-2 Pro Evaluation Dashboard](benchmarks/results/sbla_wikitext2_pro_dashboard.png)
+
+> **Transparency Notes:** (1) In pure PyTorch on a T4 GPU, SBLA-Cortical's wall-clock training is slower than `nn.MultiheadAttention` because the reference implementation uses sequential Python loops for the recurrence and 32 MoE experts rather than fused CUDA/Triton kernels. (2) The `dense_tied` baseline in the plot started at elevated initial loss due to PyTorch's default unscaled `nn.Embedding` initialization; all primary comparisons above are against the paper's matched `dense_untied` baseline.
+
+---
+
 ## 🗂️ Repository Structure & Nine-Stage Ablation Suite (`v0.1` $\rightarrow$ `v0.9`)
 
 ```text
@@ -116,26 +137,6 @@ output_ids, state_kb = model.generate_o1_state(prompt_ids, max_new_tokens=16)
 print("Generated:", tokenizer.decode(output_ids[0].tolist()))
 print(f"Constant O(1) Working Memory Used: {state_kb} KB")
 ```
-
-## 🧪 Held-Out Generalization Benchmarks (3 Seeds, Pure Validation CE)
-
-To verify real language-modeling generalization beyond the 20-step convergence sanity check, we evaluated the exact, unmodified `SBLACorticalLMV9` architecture against the matched Standard Dense Transformer (`d_model=256, n_heads=8, n_layers=4`) using identical AdamW + Cosine schedules across **3 random seeds (`42, 1337, 2026`)** on strict held-out validation splits:
-
-| Dataset & Split | Steps | Dense Transformer (29.94M, 57.11 MB) | **SBLA-Cortical-v0.9 (18.93M, 10.48 MB)** | SBLA Sparsity & State |
-| :--- | :--- | :--- | :--- | :--- |
-| **TinyShakespeare** (90/10 BPE, 33.8K val tokens) | 500 | `5.1764 ± 0.0347` (PPL `177.05`) | **`5.0831 ± 0.0459` (PPL `161.27`)** | `14.0%` spikes, `46.9%` routed, `72 KB` |
-| **WikiText-2** (Official split, 247.3K val tokens) | 1,000 | `6.4696 ± 0.0303` (PPL `645.23`) | **`6.3529 ± 0.0086` (PPL `574.16`)** | `13.6%` spikes, `49.8%` routed, `72 KB` |
-
-### Live Silicon GPU VRAM Scaling (NVIDIA T4 GPU)
-Measured via `torch.cuda.max_memory_allocated()` during inference:
-* **Context `T = 256`:** Dense Transformer `50.75 MB` vs. SBLA-Cortical `13.20 MB`
-* **Context `T = 1,024`:** Dense Transformer `202.33 MB` vs. SBLA-Cortical `12.81 MB`
-* **Context `T = 4,096`:** Dense Transformer `1,112.05 MB` vs. SBLA-Cortical **`12.81 MB` (86.8× lower peak VRAM)**
-
-![WikiText-2 Pro Evaluation Dashboard](benchmarks/results/sbla_wikitext2_pro_dashboard.png)
-
-> **Transparency Notes:** (1) In pure PyTorch on a T4 GPU, SBLA-Cortical's wall-clock training is slower than `nn.MultiheadAttention` because the reference implementation uses sequential Python loops for the recurrence and 32 MoE experts rather than fused CUDA/Triton kernels. (2) The `dense_tied` baseline in the plot started at elevated initial loss due to PyTorch's default unscaled `nn.Embedding` initialization; all primary comparisons above are against the paper's matched `dense_untied` baseline.
-
 ---
 
 ## ⚖️ License: Academic Free | Commercial Royalty-Bearing (v2.0)
