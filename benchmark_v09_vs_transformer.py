@@ -1,4 +1,3 @@
-
 """
 SBLA-Cortical (v0.9) vs. Standard Dense Transformer — Reproducible Head-to-Head Benchmark
 Author: Sumit Shrivastava
