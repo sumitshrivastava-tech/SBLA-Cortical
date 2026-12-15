@@ -160,8 +160,11 @@ def run_head_to_head_benchmark(save_checkpoints: bool = True):
     print(f"{'Working Memory at 1,024 Tokens (B=1)':<40} | {'4,096.0 KB (4 MB)':>18} | {'72.0 KB (56x Less!)':>18}")
     print(f"{'Working Memory at 8,192 Tokens (B=1)':<40} | {'32,768.0 KB (32 MB)':>18} | {'72.0 KB (455x Less!)':>18}")
     print(f"{'Working Memory at 32,768 Tokens (B=1)':<40} | {'131,072.0 KB (128MB)':>18} | {'72.0 KB (1820x Less!)':>18}")
-    print(f"{'Final Step-20 Active Neuron Sparsity':<40} | {'100.0% Dense':>18} | {f'{stats[\"ternary_spike_firing_rate\"]*100:.1f}% Spiking':>18}")
-    print(f"{'Final Step-20 English CE Loss (PPL)':<40} | {f'{loss_dense.item():.4f} ({math.exp(loss_dense.item()):.2f})':>18} | {f'{stats[\"true_causal_ce_loss\"]:.4f} ({math.exp(stats[\"true_causal_ce_loss\"]):.2f})':>18}")
+    spike_str = f"{stats['ternary_spike_firing_rate']*100:.1f}% Spiking"
+    dense_ce_str = f"{loss_dense.item():.4f} ({math.exp(loss_dense.item()):.2f})"
+    sbla_ce_str = f"{stats['true_causal_ce_loss']:.4f} ({math.exp(stats['true_causal_ce_loss']):.2f})"
+    print(f"{'Final Step-20 Active Neuron Sparsity':<40} | {'100.0% Dense':>18} | {spike_str:>18}")
+    print(f"{'Final Step-20 English CE Loss (PPL)':<40} | {dense_ce_str:>18} | {sbla_ce_str:>18}")
     print("=====================================================================================\n")
 
     print("=== Real English O(1)-State Generation Verification (72.0 KB RAM) ===")
